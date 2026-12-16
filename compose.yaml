@@ -6,7 +6,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SITE_URL: ${SITE_URL:-}
+      SITE_URL: ${SITE_URL:-https://haven-mortgage-planner.wasmer.app}
       GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
     read_only: true
     cap_drop:

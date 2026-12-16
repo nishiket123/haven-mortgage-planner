@@ -16,7 +16,9 @@ app = Flask(__name__)
 app.config.update(
     MAX_CONTENT_LENGTH=16 * 1024,
     JSON_SORT_KEYS=False,
-    SITE_URL=os.environ.get("SITE_URL", "").strip().rstrip("/"),
+    SITE_URL=os.environ.get(
+        "SITE_URL", "https://haven-mortgage-planner.wasmer.app"
+    ).strip().rstrip("/"),
     GOOGLE_SITE_VERIFICATION=os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip(),
 )
 

@@ -78,12 +78,17 @@ class MortgageCalculatorTests(unittest.TestCase):
         page = self.client.get("/")
         robots = self.client.get("/robots.txt")
         sitemap = self.client.get("/sitemap.xml")
+        favicon = self.client.get("/static/favicon.svg")
 
         self.assertIn(b'rel="canonical" href="https://haven.example/"', page.data)
+        self.assertIn(b'rel="icon"', page.data)
         self.assertIn(b'content="verification-token"', page.data)
         self.assertIn(b"Sitemap: https://haven.example/sitemap.xml", robots.data)
         self.assertIn(b"<loc>https://haven.example/</loc>", sitemap.data)
         self.assertEqual(sitemap.mimetype, "application/xml")
+        self.assertEqual(favicon.status_code, 200)
+        self.assertEqual(favicon.mimetype, "image/svg+xml")
+        favicon.close()
 
     def test_sitemap_is_not_built_from_an_untrusted_request_host(self):
         original_site_url = app.config["SITE_URL"]

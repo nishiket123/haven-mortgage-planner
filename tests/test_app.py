@@ -67,6 +67,34 @@ class MortgageCalculatorTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json)
 
+    def test_google_indexing_routes_use_configured_site_origin(self):
+        original_site_url = app.config["SITE_URL"]
+        original_verification = app.config["GOOGLE_SITE_VERIFICATION"]
+        self.addCleanup(app.config.update, SITE_URL=original_site_url,
+                        GOOGLE_SITE_VERIFICATION=original_verification)
+        app.config["SITE_URL"] = "https://haven.example/"
+        app.config["GOOGLE_SITE_VERIFICATION"] = "verification-token"
+
+        page = self.client.get("/")
+        robots = self.client.get("/robots.txt")
+        sitemap = self.client.get("/sitemap.xml")
+
+        self.assertIn(b'rel="canonical" href="https://haven.example/"', page.data)
+        self.assertIn(b'content="verification-token"', page.data)
+        self.assertIn(b"Sitemap: https://haven.example/sitemap.xml", robots.data)
+        self.assertIn(b"<loc>https://haven.example/</loc>", sitemap.data)
+        self.assertEqual(sitemap.mimetype, "application/xml")
+
+    def test_sitemap_is_not_built_from_an_untrusted_request_host(self):
+        original_site_url = app.config["SITE_URL"]
+        self.addCleanup(app.config.update, SITE_URL=original_site_url)
+        app.config["SITE_URL"] = ""
+
+        response = self.client.get("/sitemap.xml", headers={"Host": "attacker.example"})
+
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn(b"attacker.example", response.data)
+
 
 if __name__ == "__main__":
     unittest.main()

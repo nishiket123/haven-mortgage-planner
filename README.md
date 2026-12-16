@@ -39,6 +39,12 @@ Open <http://localhost:8000>. Check container health with `docker compose ps` an
 
 The image uses Waitress, runs as a non-root user, and includes a `/health` check. The Compose service also uses a read-only root filesystem and drops Linux capabilities.
 
+## Google Search indexing
+
+Set `SITE_URL` to the deployed HTTPS origin (for example, `https://your-app.wasmer.app`) in the hosting provider's environment settings. The app then publishes a canonical URL, `/robots.txt`, and `/sitemap.xml`; the sitemap contains the calculator's public home page and excludes the API. For Docker Compose, copy `.env.example` to `.env`, set `SITE_URL`, then start the service. `.env` is ignored by Git.
+
+To verify ownership in Google Search Console, create a URL-prefix property for the deployed HTTPS URL, select the HTML tag verification method, and set `GOOGLE_SITE_VERIFICATION` to the token value from Google's tag (the content value only). Redeploy, complete verification, and submit `https://your-app.wasmer.app/sitemap.xml` under **Sitemaps**. Google decides when and whether a page is indexed; submitting a sitemap does not guarantee inclusion.
+
 ## Tests
 
 ```powershell

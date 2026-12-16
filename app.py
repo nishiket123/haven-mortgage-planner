@@ -6,14 +6,18 @@ import logging
 import math
 import os
 from typing import Any
+from urllib.parse import urlsplit
+from xml.sax.saxutils import escape
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 
 
 app = Flask(__name__)
 app.config.update(
     MAX_CONTENT_LENGTH=16 * 1024,
     JSON_SORT_KEYS=False,
+    SITE_URL=os.environ.get("SITE_URL", "").strip().rstrip("/"),
+    GOOGLE_SITE_VERIFICATION=os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip(),
 )
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper())
@@ -212,6 +216,26 @@ def calculate_mortgage(inputs: dict[str, float]) -> dict[str, Any]:
     }
 
 
+def _configured_site_url() -> str | None:
+    site_url = app.config["SITE_URL"]
+    if not site_url:
+        return None
+
+    parsed_url = urlsplit(site_url)
+    if (
+        parsed_url.scheme not in {"http", "https"}
+        or not parsed_url.netloc
+        or parsed_url.path not in {"", "/"}
+        or parsed_url.query
+        or parsed_url.fragment
+        or parsed_url.username
+        or parsed_url.password
+    ):
+        logger.error("SITE_URL must be an absolute HTTP(S) origin without a path, query, or fragment.")
+        return None
+    return f"{parsed_url.scheme}://{parsed_url.netloc}"
+
+
 @app.after_request
 def set_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -227,7 +251,40 @@ def set_security_headers(response):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    site_url = _configured_site_url()
+    return render_template(
+        "index.html",
+        canonical_url=f"{site_url}/" if site_url else None,
+        google_site_verification=app.config["GOOGLE_SITE_VERIFICATION"],
+    )
+
+
+@app.get("/robots.txt")
+def robots_txt():
+    lines = ["User-agent: *", "Allow: /", "Disallow: /api/"]
+    site_url = _configured_site_url()
+    if site_url:
+        lines.append(f"Sitemap: {site_url}/sitemap.xml")
+    return Response("\n".join(lines) + "\n", mimetype="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    site_url = _configured_site_url()
+    if not site_url:
+        return Response(
+            "Set SITE_URL to the deployed site origin to enable the sitemap.\n",
+            status=503,
+            mimetype="text/plain",
+        )
+
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{escape(site_url)}/</loc></url>"
+        "</urlset>"
+    )
+    return Response(sitemap_xml, mimetype="application/xml")
 
 
 @app.get("/health")

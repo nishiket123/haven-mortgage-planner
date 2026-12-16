@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Plan your home purchase with a detailed mortgage payment, affordability, and amortization calculator.">
+  <title>Haven — Mortgage planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Haven home">
+      <span class="brand-mark" aria-hidden="true">⌂</span>
+      <span>haven<span class="brand-dot">.</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-active" href="#calculator">Calculator</a>
+      <a href="#details">How it adds up</a>
+    </nav>
+    <label class="currency-picker" for="currency-select"><span class="currency-label">CURRENCY</span><select id="currency-select" aria-label="Display currency"></select></label>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR HOME, WITH CLARITY</p>
+        <h1>A clearer path<br>to <span>home.</span></h1>
+        <p class="intro-copy">Understand the full picture before you make your move. Adjust the numbers and see what works for you.</p>
+      </div>
+      <div class="intro-aside" aria-hidden="true">
+        <div class="sun-shape"></div>
+        <div class="house-art"><span class="roof"></span><span class="house-body"><i></i><i></i></span></div>
+        <div class="art-caption">a place to call yours</div>
+      </div>
+    </section>
+
+    <section class="calculator-layout" id="calculator" aria-label="Mortgage calculator">
+      <form class="input-panel" id="mortgage-form">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">LET'S RUN THE NUMBERS</p>
+            <h2>Your home details</h2>
+          </div>
+          <span class="step-badge">01 <span>/ 02</span></span>
+        </div>
+
+        <fieldset>
+          <legend><span class="legend-icon">⌂</span> Purchase &amp; financing</legend>
+          <label class="field-label" for="home_price">Home price <span class="currency-code">USD</span></label>
+          <div class="input-wrap large-input"><span class="input-prefix currency-symbol">$</span>
+            <input id="home_price" name="home_price" type="number" min="1" max="100000000" step="any" value="425000" required>
+          </div>
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="down_payment_percent">Down payment <span>%</span></label>
+              <div class="input-wrap"><input id="down_payment_percent" name="down_payment_percent" type="number" min="0" max="100" step="0.5" value="20" required><span class="input-suffix">%</span></div>
+              <small id="down-payment-amount">$85,000 down</small>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="interest_rate">Interest rate <span>APR</span></label>
+              <div class="input-wrap"><input id="interest_rate" name="interest_rate" type="number" min="0" max="30" step="0.01" value="6.5" required><span class="input-suffix">%</span></div>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="term_years">Loan term</label>
+              <div class="select-wrap"><select id="term_years" name="term_years"><option value="10">10 years</option><option value="15">15 years</option><option value="20">20 years</option><option value="25">25 years</option><option value="30" selected>30 years</option><option value="40">40 years</option><option value="50">50 years</option></select><span class="select-arrow">⌄</span></div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="closing_cost_percent">Closing costs <span>estimate</span></label>
+              <div class="input-wrap"><input id="closing_cost_percent" name="closing_cost_percent" type="number" min="0" max="20" step="0.1" value="3" required><span class="input-suffix">%</span></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon icon-muted">↗</span> Monthly ownership costs</legend>
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="property_tax_yearly">Property tax <span>yearly</span></label>
+              <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="property_tax_yearly" name="property_tax_yearly" type="number" min="0" max="1000000" step="100" value="5100" required></div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="home_insurance_yearly">Home insurance <span>yearly</span></label>
+              <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="home_insurance_yearly" name="home_insurance_yearly" type="number" min="0" max="1000000" step="100" value="1800" required></div>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="pmi_monthly">Mortgage insurance <span>monthly</span></label>
+              <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="pmi_monthly" name="pmi_monthly" type="number" min="0" max="50000" step="10" value="0" required></div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="hoa_monthly">HOA fees <span>monthly</span></label>
+              <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="hoa_monthly" name="hoa_monthly" type="number" min="0" max="50000" step="10" value="0" required></div>
+            </div>
+          </div>
+          <p class="field-hint">Enter your estimated monthly PMI if applicable. PMI may end when you build enough equity; this estimate keeps it constant.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon icon-muted">↗</span> Your monthly plan <span class="optional-tag">OPTIONAL</span></legend>
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="gross_income_monthly">Gross monthly income</label>
+              <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="gross_income_monthly" name="gross_income_monthly" type="number" min="0" max="10000000" step="100" value="12000" required></div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="monthly_debts">Other monthly debts</label>
+              <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="monthly_debts" name="monthly_debts" type="number" min="0" max="10000000" step="50" value="500" required></div>
+            </div>
+          </div>
+          <div class="field-group extra-group">
+            <label class="field-label" for="extra_payment_monthly">Extra payment toward principal <span>monthly</span></label>
+            <div class="input-wrap"><span class="input-prefix currency-symbol">$</span><input id="extra_payment_monthly" name="extra_payment_monthly" type="number" min="0" max="100000" step="25" value="0" required></div>
+            <small>See how a little extra can shorten your loan.</small>
+          </div>
+        </fieldset>
+        <button class="reset-button" type="reset"><span aria-hidden="true">↺</span> Reset to example</button>
+      </form>
+
+      <section class="results-column" aria-live="polite">
+        <div class="payment-card">
+          <div class="payment-card-top">
+            <div><p class="section-kicker light-kicker">YOUR ESTIMATED MONTHLY PAYMENT</p><p class="payment-value" id="monthly-total">$—</p></div>
+            <span class="home-icon" aria-hidden="true">⌂</span>
+          </div>
+          <p class="payment-subtitle">A fuller picture of your monthly housing cost</p>
+          <div class="payment-breakdown">
+            <div class="breakdown-row"><span><i class="break-dot dot-blue"></i>Principal &amp; interest</span><strong id="principal-interest">$—</strong></div>
+            <div class="breakdown-row"><span><i class="break-dot dot-yellow"></i>Property tax</span><strong id="property-tax">$—</strong></div>
+            <div class="breakdown-row"><span><i class="break-dot dot-coral"></i>Home insurance</span><strong id="home-insurance">$—</strong></div>
+            <div class="breakdown-row"><span><i class="break-dot dot-mint"></i>PMI &amp; HOA</span><strong id="pmi-hoa">$—</strong></div>
+          </div>
+          <div class="payment-footer"><span>Estimated payment · not a loan offer</span><span><span class="currency-code">USD</span> / month</span></div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card cash-card">
+            <span class="metric-icon cash-icon currency-symbol">$</span><p class="metric-label">ESTIMATED CASH TO CLOSE</p>
+            <strong id="cash-to-close">$—</strong><small>Down payment + estimated closing costs</small>
+          </article>
+          <article class="metric-card loan-card">
+            <span class="metric-icon loan-icon">↘</span><p class="metric-label">LOAN AMOUNT</p>
+            <strong id="loan-amount">$—</strong><small><span id="ltv">—</span> loan-to-value</small>
+          </article>
+        </div>
+
+        <div class="insight-card" id="affordability-card">
+          <div class="insight-top">
+            <div><p class="section-kicker">THE BIGGER PICTURE</p><h3>Does it fit your budget?</h3></div>
+            <span class="insight-symbol" aria-hidden="true">✳</span>
+          </div>
+          <div class="dti-row">
+            <div class="dti-item"><span>Housing / income</span><strong id="front-dti">—</strong><div class="meter"><i id="front-meter"></i></div></div>
+            <div class="dti-item"><span>With other debts</span><strong id="back-dti">—</strong><div class="meter meter-green"><i id="back-meter"></i></div></div>
+          </div>
+          <p class="insight-note" id="dti-note">Add your income to see an estimated debt-to-income picture.</p>
+          <div class="affordable-price"><span>Estimated max home price <small>Based on 28% housing / 36% total DTI guidelines</small></span><strong id="max-home-price">$—</strong></div>
+        </div>
+
+        <div class="savings-card">
+          <div class="savings-icon" aria-hidden="true">✦</div>
+          <div class="savings-content"><p class="section-kicker">SMALL EXTRA, BIG DIFFERENCE</p>
+            <h3 id="savings-headline">Put extra toward your future.</h3>
+            <p id="savings-summary">Try adding an extra monthly payment above to see your interest savings.</p>
+          </div>
+          <div class="savings-total"><span>INTEREST SAVED</span><strong id="interest-saved">$0</strong></div>
+        </div>
+
+        <div class="schedule-card" id="details">
+          <div class="schedule-heading"><div><p class="section-kicker">PAYDOWN ROADMAP</p><h3>Your amortization schedule</h3></div><div class="schedule-actions"><label class="sr-only" for="schedule-period">Schedule detail</label><select id="schedule-period" class="schedule-select"><option value="yearly">Yearly</option><option value="monthly">Monthly</option></select><button id="download-csv" class="download-button" type="button" disabled><span aria-hidden="true">↓</span> CSV</button></div></div>
+          <p class="schedule-caption">See how each year's payments build equity and reduce your balance.</p>
+          <div class="chart-wrap" id="balance-chart" role="img" aria-label="Loan balance by year"></div>
+          <div class="chart-legend"><span><i class="legend-dot"></i>Remaining balance</span><span id="schedule-total-interest">Total interest: $—</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>YEAR</th><th>PRINCIPAL</th><th>INTEREST</th><th>ENDING BALANCE</th></tr></thead>
+              <tbody id="schedule-body"><tr><td colspan="4" class="empty-row">Your schedule will appear here.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="disclaimer">All amounts use your selected currency as entered; no exchange-rate conversion is applied. This calculator provides estimates for educational purposes only and is not a loan offer, commitment, or financial advice. Actual payments, rates, taxes, insurance, and closing costs vary. Confirm details with a qualified lender.</p>
+      </section>
+    </section>
+    <footer><span class="brand footer-brand"><span class="brand-mark">⌂</span><span>haven<span class="brand-dot">.</span></span></span><span>Make room for what matters.</span><a href="#calculator">Back to top ↑</a></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -90,6 +90,15 @@ class MortgageCalculatorTests(unittest.TestCase):
         self.assertEqual(favicon.mimetype, "image/svg+xml")
         favicon.close()
 
+    def test_google_html_file_verification_returns_exact_token(self):
+        response = self.client.get("/googleb0606aacb1a6286c.html")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_data(as_text=True),
+            "google-site-verification: googleb0606aacb1a6286c.html",
+        )
+
     def test_sitemap_is_not_built_from_an_untrusted_request_host(self):
         original_site_url = app.config["SITE_URL"]
         self.addCleanup(app.config.update, SITE_URL=original_site_url)

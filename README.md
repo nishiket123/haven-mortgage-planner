@@ -43,7 +43,7 @@ The image uses Waitress, runs as a non-root user, and includes a `/health` check
 
 The app's default canonical HTTPS origin is `https://haven-mortgage-planner.wasmer.app`. Override `SITE_URL` in the hosting provider's environment settings if you use a different custom domain. The app publishes a canonical URL, `/robots.txt`, and `/sitemap.xml`; the sitemap contains the calculator's public home page and excludes the API. For Docker Compose, copy `.env.example` to `.env` before starting the service. `.env` is ignored by Git.
 
-To verify ownership in Google Search Console, create a URL-prefix property for the deployed HTTPS URL, select the HTML tag verification method, and set `GOOGLE_SITE_VERIFICATION` to the token value from Google's tag (the content value only). Redeploy, complete verification, and submit `https://your-app.wasmer.app/sitemap.xml` under **Sitemaps**. Google decides when and whether a page is indexed; submitting a sitemap does not guarantee inclusion.
+To verify ownership in Google Search Console, create a URL-prefix property for the deployed HTTPS URL and select the HTML file verification method. The provided verification file is served at `/googleb0606aacb1a6286c.html`; redeploy, then click **Verify**. Alternatively, select HTML tag verification and set `GOOGLE_SITE_VERIFICATION` to the tag's content value. Submit `https://haven-mortgage-planner.wasmer.app/sitemap.xml` under **Sitemaps**. Google decides when and whether a page is indexed; submitting a sitemap does not guarantee inclusion.
 
 ## Tests
 

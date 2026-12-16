@@ -25,6 +25,8 @@ app.config.update(
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper())
 logger = logging.getLogger(__name__)
 
+GOOGLE_VERIFICATION_FILE = "googleb0606aacb1a6286c.html"
+
 FIELD_LIMITS = {
     "home_price": (1, 100_000_000),
     "down_payment_percent": (0, 100),
@@ -258,6 +260,14 @@ def index():
         "index.html",
         canonical_url=f"{site_url}/" if site_url else None,
         google_site_verification=app.config["GOOGLE_SITE_VERIFICATION"],
+    )
+
+
+@app.get(f"/{GOOGLE_VERIFICATION_FILE}")
+def google_site_verification_file():
+    return Response(
+        f"google-site-verification: {GOOGLE_VERIFICATION_FILE}",
+        mimetype="text/html",
     )
 
 

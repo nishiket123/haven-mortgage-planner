@@ -27,6 +27,18 @@ waitress-serve --host=0.0.0.0 --port=8000 app:app
 
 Set `HOST` and `PORT` for local startup as needed. Place the service behind HTTPS termination and an appropriately configured reverse proxy for public deployment.
 
+## Docker
+
+With Docker Engine and the Compose plugin installed, build and start the container:
+
+```powershell
+docker compose up --build -d
+```
+
+Open <http://localhost:8000>. Check container health with `docker compose ps` and view logs with `docker compose logs -f`. Stop it with `docker compose down`.
+
+The image uses Waitress, runs as a non-root user, and includes a `/health` check. The Compose service also uses a read-only root filesystem and drops Linux capabilities.
+
 ## Tests
 
 ```powershell

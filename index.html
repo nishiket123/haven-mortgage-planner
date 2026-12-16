@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PulseDrift — 20-Level Arcade Campaign</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: rgba(17, 24, 39, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #22d3ee;
+      --accent-violet: #a855f7;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.14), transparent 45%),
+        var(--bg-dark);
+      color: var(--text-primary);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(6px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 760px;
+      height: 100%;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      min-width: 0;
+    }
+
+    .level-pill span.name {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .icon-btn.status-chip {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+
+    .stat-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #goal-val {
+      color: var(--accent-cyan);
+    }
+
+    #total-val {
+      color: var(--accent-amber);
+    }
+
+    .lives-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    .heart {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.8);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .heart.lost {
+      background: rgba(148, 163, 184, 0.2);
+      box-shadow: none;
+      transform: scale(0.75);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+      border-radius: 999px;
+      transition: width 0.18s ease-out;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 120px;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #0b1120 0%, #070b14 100%);
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 14px;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(10px);
+      overflow-y: auto;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.1rem, 3vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #ffffff, #a5f3fc, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .subtitle {
+      max-width: 44ch;
+      font-size: clamp(0.72rem, 1.8vw, 0.84rem);
+      line-height: 1.35;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .modifier-box {
+      font-size: 0.7rem;
+      color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 8px;
+      padding: 4px 9px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .lvl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .lvl-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.15);
+    }
+
+    .lvl-btn.current {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+    }
+
+    .lvl-btn.completed {
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .lvl-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #050811;
+      background: linear-gradient(135deg, var(--accent-cyan), #67e8f9);
+      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.secondary {
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+
+    .touch-pads {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      margin-top: 6px;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .pad-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.1s ease, border-color 0.1s ease, transform 0.1s ease;
+    }
+
+    .pad-btn.active {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: var(--accent-cyan);
+      transform: scale(0.98);
+    }
+
+    .pad-btn.pause-pad {
+      padding: 7px 12px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .footer-tip {
+      margin-top: 5px;
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: inherit;
+      font-size: 0.64rem;
+      color: var(--text-primary);
+    }
+
+    /* Compact rules for short iframe / landscape viewports (800x450, 620x349, 640x360) */
+    @media (max-height: 500px) {
+      .game-shell {
+        padding: 6px 8px;
+        border-radius: 12px;
+      }
+      .top-bar, .hud, .progress-track {
+        margin-bottom: 4px;
+      }
+      .stat-card {
+        padding: 2px 4px;
+      }
+      .stat-value {
+        font-size: 0.8rem;
+      }
+      .touch-pads {
+        margin-top: 4px;
+      }
+      .pad-btn, .pad-btn.pause-pad {
+        padding: 5px 8px;
+        font-size: 0.72rem;
+      }
+      .footer-tip, .legend {
+        display: none;
+      }
+      .overlay {
+        padding: 8px 10px;
+      }
+      .badge {
+        margin-bottom: 3px;
+        padding: 2px 7px;
+      }
+      .subtitle, .modifier-box {
+        margin-bottom: 5px;
+      }
+      .btn {
+        padding: 6px 12px;
+        font-size: 0.74rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <div class="top-bar">
+      <div class="level-pill">
+        <span id="level-num">LVL 1 / 20</span>
+        <span class="name" id="level-name">First Spark</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn status-chip" id="save-status-btn" type="button" title="Save status">Local Save</button>
+        <button class="icon-btn" id="levels-toggle-btn" type="button">Levels</button>
+      </div>
+    </div>
+
+    <section class="hud" aria-label="Game status">
+      <div class="stat-card">
+        <div class="stat-label">Level Goal</div>
+        <div class="stat-value" id="goal-val">0 / 100</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best Score</div>
+        <div class="stat-value" id="total-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Shields</div>
+        <div class="lives-wrap" id="lives-wrap">
+          <span class="heart"></span>
+          <span class="heart"></span>
+          <span class="heart"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Main Menu / Briefing / Level Complete / Game Over Overlay -->
+      <div class="overlay" id="overlay">
+        <div class="badge" id="overlay-badge">Stage 01 of 20</div>
+        <h1 id="overlay-title">PulseDrift</h1>
+        <p class="subtitle" id="overlay-subtitle">
+          Collect cores and shards while dodging hazards across 20 stages.
+        </p>
+        <div class="modifier-box" id="overlay-modifier">
+          Wide Collector · Gentle Drift
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></i>Core (+10)</span>
+          <span><i class="dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></i>Shard (+30)</span>
+          <span><i class="dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></i>Shield (+1)</span>
+          <span><i class="dot" style="background:#fb7185;box-shadow:0 0 8px #fb7185;"></i>Hazard (-1)</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="start-btn" type="button">Start Level 1</button>
+          <button class="btn secondary" id="open-grid-btn" type="button">Select Level</button>
+        </div>
+      </div>
+
+      <!-- 20-Level Grid Overlay -->
+      <div class="overlay hidden" id="level-select-overlay">
+        <div class="badge">20-Stage Campaign</div>
+        <h1>Select Level</h1>
+        <p class="subtitle">
+          Beat each stage to unlock the next. Complete all 20 to finish the campaign.
+        </p>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="btn secondary" id="close-grid-btn" type="button">Back</button>
+      </div>
+    </div>
+
+    <div class="touch-pads" aria-label="Touch controls">
+      <button class="pad-btn" id="pad-left" type="button">◀ Left</button>
+      <button class="pad-btn pause-pad" id="pad-pause" type="button">Pause</button>
+      <button class="pad-btn" id="pad-right" type="button">Right ▶</button>
+    </div>
+
+    <p class="footer-tip">
+      Drag / Tap Pads on Mobile · <kbd>Mouse</kbd> or <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> on PC · <kbd>P</kbd> Pause
+    </p>
+  </main>
+
+  <script>
+    const LEVELS = [
+      { num: 1,  name: "First Spark",       goal: 100,  spawnRate: 0.78, speed: 165, hazardChance: 0.18, shardChance: 0.22, wobble: 18,  barWidth: 104, tag: "Wide Collector · Gentle Drift" },
+      { num: 2,  name: "Twin Currents",     goal: 140,  spawnRate: 0.72, speed: 185, hazardChance: 0.22, shardChance: 0.24, wobble: 30,  barWidth: 102, tag: "Light Wave Drift · +15% Speed" },
+      { num: 3,  name: "Amber Rush",        goal: 180,  spawnRate: 0.66, speed: 200, hazardChance: 0.24, shardChance: 0.34, wobble: 26,  barWidth: 100, tag: "High Golden Shard Frequency" },
+      { num: 4,  name: "Red Static",        goal: 210,  spawnRate: 0.62, speed: 215, hazardChance: 0.30, shardChance: 0.24, wobble: 28,  barWidth: 98,  tag: "Increased Crimson Hazards" },
+      { num: 5,  name: "Pulse Gate",        goal: 250,  spawnRate: 0.56, speed: 230, hazardChance: 0.28, shardChance: 0.26, wobble: 42,  barWidth: 94,  tag: "Milestone Stage · Oscillating Orbs" },
+      { num: 6,  name: "Compact Frame",     goal: 270,  spawnRate: 0.55, speed: 235, hazardChance: 0.28, shardChance: 0.28, wobble: 32,  barWidth: 82,  tag: "Narrower Collector Bar (82px)" },
+      { num: 7,  name: "Ion Shower",        goal: 310,  spawnRate: 0.46, speed: 245, hazardChance: 0.26, shardChance: 0.25, wobble: 24,  barWidth: 92,  tag: "Rapid Orb Rain" },
+      { num: 8,  name: "Serpent Stream",    goal: 340,  spawnRate: 0.50, speed: 250, hazardChance: 0.30, shardChance: 0.28, wobble: 68,  barWidth: 92,  tag: "Heavy Sine-Wave Weaving" },
+      { num: 9,  name: "Crimson Tide",      goal: 360,  spawnRate: 0.48, speed: 265, hazardChance: 0.36, shardChance: 0.30, wobble: 36,  barWidth: 90,  tag: "36% Hazard Density" },
+      { num: 10, name: "Solar Flare",       goal: 420,  spawnRate: 0.42, speed: 285, hazardChance: 0.32, shardChance: 0.36, wobble: 45,  barWidth: 86,  tag: "Mid-Campaign Boss · High Velocity" },
+      { num: 11, name: "Zero Gravity",      goal: 440,  spawnRate: 0.44, speed: 270, hazardChance: 0.32, shardChance: 0.30, wobble: 85,  barWidth: 88,  tag: "Wide Lateral Drift" },
+      { num: 12, name: "Razor Edge",        goal: 460,  spawnRate: 0.45, speed: 290, hazardChance: 0.34, shardChance: 0.32, wobble: 34,  barWidth: 74,  tag: "Precision Bar (74px)" },
+      { num: 13, name: "Meteor Belt",       goal: 500,  spawnRate: 0.37, speed: 310, hazardChance: 0.35, shardChance: 0.28, wobble: 28,  barWidth: 84,  tag: "Dense Fast-Drop Barrage" },
+      { num: 14, name: "Gold Fever",        goal: 560,  spawnRate: 0.38, speed: 320, hazardChance: 0.36, shardChance: 0.42, wobble: 50,  barWidth: 82,  tag: "Shard Frenzy · High Target" },
+      { num: 15, name: "Void Gauntlet",     goal: 600,  spawnRate: 0.35, speed: 335, hazardChance: 0.40, shardChance: 0.32, wobble: 55,  barWidth: 80,  tag: "40% Hazards · Stay Sharp" },
+      { num: 16, name: "Hyperdrive",        goal: 640,  spawnRate: 0.34, speed: 360, hazardChance: 0.36, shardChance: 0.32, wobble: 40,  barWidth: 82,  tag: "Extreme Fall Velocity" },
+      { num: 17, name: "Chaos Pendulum",    goal: 680,  spawnRate: 0.34, speed: 345, hazardChance: 0.38, shardChance: 0.34, wobble: 98,  barWidth: 80,  tag: "Maximum Lateral Oscillation" },
+      { num: 18, name: "Needle Thread",     goal: 720,  spawnRate: 0.33, speed: 355, hazardChance: 0.40, shardChance: 0.35, wobble: 46,  barWidth: 68,  tag: "Micro Collector Bar (68px)" },
+      { num: 19, name: "Supernova",         goal: 780,  spawnRate: 0.29, speed: 375, hazardChance: 0.42, shardChance: 0.36, wobble: 60,  barWidth: 74,  tag: "Relentless Orbital Storm" },
+      { num: 20, name: "Omega Singularity", goal: 900,  spawnRate: 0.26, speed: 395, hazardChance: 0.43, shardChance: 0.38, wobble: 72,  barWidth: 72,  tag: "Final Stage · Master Reflex Test" }
+    ];
+
+    const canvasWrap = document.getElementById("canvas-wrap");
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const levelNumEl = document.getElementById("level-num");
+    const levelNameEl = document.getElementById("level-name");
+    const goalValEl = document.getElementById("goal-val");
+    const totalValEl = document.getElementById("total-val");
+    const progressFillEl = document.getElementById("progress-fill");
+    const hearts = Array.from(document.querySelectorAll(".heart"));
+
+    const saveStatusBtn = document.getElementById("save-status-btn");
+    const overlay = document.getElementById("overlay");
+    const overlayBadge = document.getElementById("overlay-badge");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlaySubtitle = document.getElementById("overlay-subtitle");
+    const overlayModifier = document.getElementById("overlay-modifier");
+    const startBtn = document.getElementById("start-btn");
+    const openGridBtn = document.getElementById("open-grid-btn");
+
+    const levelSelectOverlay = document.getElementById("level-select-overlay");
+    const levelGridEl = document.getElementById("level-grid");
+    const levelsToggleBtn = document.getElementById("levels-toggle-btn");
+    const closeGridBtn = document.getElementById("close-grid-btn");
+
+    const padLeft = document.getElementById("pad-left");
+    const padRight = document.getElementById("pad-right");
+    const padPause = document.getElementById("pad-pause");
+
+    const PROGRESS_KEY = "pulsedrift_progress_v1";
+
+    let logicalWidth = 480;
+    let logicalHeight = 360;
+
+    const state = {
+      running: false,
+      paused: false,
+      mode: "briefing",
+      currentLevelIdx: 0,
+      unlockedLevel: 1,
+      bestScore: 0,
+      levelScore: 0,
+      runScore: 0,
+      lives: 3,
+      spawnTimer: 0,
+      shake: 0,
+      keys: { left: false, right: false },
+      pad: { left: false, right: false },
+      pointerX: null,
+    };
+
+    const player = {
+      width: 104,
+      height: 14,
+      x: logicalWidth / 2 - 52,
+      y: logicalHeight - 30,
+      speed: 560,
+    };
+
+    let orbs = [];
+    let particles = [];
+    let floatTexts = [];
+    let lastTime = 0;
+
+    function syncCanvasSize() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const newW = Math.max(260, Math.round(rect.width));
+      const newH = Math.max(140, Math.round(rect.height));
+      const prevW = logicalWidth || newW;
+
+      const xRatio = prevW > 0 ? (player.x + player.width / 2) / prevW : 0.5;
+
+      logicalWidth = newW;
+      logicalHeight = newH;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(logicalWidth * dpr);
+      canvas.height = Math.round(logicalHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Keep paddle anchored cleanly above the bottom edge regardless of iframe height
+      const bottomMargin = logicalHeight < 220 ? 18 : 28;
+      player.y = logicalHeight - player.height - bottomMargin;
+      player.x = Math.max(8, Math.min(logicalWidth - player.width - 8, xRatio * logicalWidth - player.width / 2));
+    }
+
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => syncCanvasSize());
+      ro.observe(canvasWrap);
+    }
+    window.addEventListener("resize", syncCanvasSize);
+
+    function drawRoundedRect(context, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + w, y, x + w, y + h, radius);
+      context.arcTo(x + w, y + h, x, y + h, radius);
+      context.arcTo(x, y + h, x, y, radius);
+      context.arcTo(x, y, x + w, y, radius);
+      context.closePath();
+    }
+
+    function readStoredProgress() {
+      try {
+        const rawStr = window.localStorage.getItem(PROGRESS_KEY);
+        if (!rawStr) {
+          return { unlockedLevel: 1, bestScore: 0 };
+        }
+        const parsed = JSON.parse(rawStr);
+        return {
+          unlockedLevel: Math.min(20, Math.max(1, Number(parsed.unlockedLevel) || 1)),
+          bestScore: Math.max(0, Number(parsed.bestScore) || 0),
+        };
+      } catch (err) {
+        console.warn("Storage read error:", err);
+        return { unlockedLevel: 1, bestScore: 0 };
+      }
+    }
+
+    function saveProgressData() {
+      const prev = readStoredProgress();
+      const merged = {
+        unlockedLevel: Math.max(prev.unlockedLevel, state.unlockedLevel),
+        bestScore: Math.max(prev.bestScore, state.bestScore, state.runScore),
+      };
+      state.unlockedLevel = merged.unlockedLevel;
+      state.bestScore = merged.bestScore;
+
+      try {
+        window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(merged));
+        saveStatusBtn.textContent = "Saved";
+      } catch (err) {
+        console.warn("Storage write error:", err);
+        saveStatusBtn.textContent = "Local Save";
+      }
+    }
+
+    function initGame() {
+      syncCanvasSize();
+      const saved = readStoredProgress();
+      state.unlockedLevel = saved.unlockedLevel;
+      state.bestScore = saved.bestScore;
+      state.currentLevelIdx = saved.unlockedLevel - 1;
+      showBriefing();
+    }
+
+    function currentLevel() {
+      return LEVELS[state.currentLevelIdx];
+    }
+
+    function updateHUD() {
+      const lvl = currentLevel();
+      const displayBest = Math.max(state.bestScore, state.runScore);
+      levelNumEl.textContent = `LVL ${lvl.num} / 20`;
+      levelNameEl.textContent = lvl.name;
+      goalValEl.textContent = `${state.levelScore} / ${lvl.goal}`;
+      totalValEl.textContent = displayBest;
+      const pct = Math.min(100, (state.levelScore / lvl.goal) * 100);
+      progressFillEl.style.width = `${pct}%`;
+
+      hearts.forEach((heart, idx) => {
+        heart.classList.toggle("lost", idx >= state.lives);
+      });
+    }
+
+    function buildLevelGrid() {
+      levelGridEl.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lvl-btn";
+        btn.textContent = lvl.num;
+        btn.title = `Level ${lvl.num}: ${lvl.name}`;
+
+        if (lvl.num < state.unlockedLevel) {
+          btn.classList.add("completed");
+        }
+        if (idx === state.currentLevelIdx) {
+          btn.classList.add("current");
+        }
+        if (lvl.num > state.unlockedLevel) {
+          btn.disabled = true;
+        }
+
+        btn.addEventListener("click", () => {
+          state.currentLevelIdx = idx;
+          levelSelectOverlay.classList.add("hidden");
+          showBriefing();
+        });
+
+        levelGridEl.appendChild(btn);
+      });
+    }
+
+    function showBriefing() {
+      syncCanvasSize();
+      const lvl = currentLevel();
+      state.running = false;
+      state.paused = false;
+      state.mode = "briefing";
+      state.levelScore = 0;
+      state.lives = 3;
+      player.width = lvl.barWidth;
+      player.x = logicalWidth / 2 - player.width / 2;
+      orbs = [];
+      particles = [];
+      floatTexts = [];
+      updateHUD();
+
+      overlayBadge.textContent = `Stage ${String(lvl.num).padStart(2, "0")} of 20`;
+      overlayTitle.textContent = lvl.name;
+      overlaySubtitle.textContent = `Reach ${lvl.goal} points to clear this stage and unlock the next.`;
+      overlayModifier.textContent = lvl.tag;
+      startBtn.textContent = `Start Level ${lvl.num}`;
+      overlay.classList.remove("hidden");
+    }
+
+    function startLevel() {
+      syncCanvasSize();
+      const lvl = currentLevel();
+      state.running = true;
+      state.paused = false;
+      state.mode = "playing";
+      state.levelScore = 0;
+      state.lives = 3;
+      state.spawnTimer = 0.2;
+      state.shake = 0;
+      player.width = lvl.barWidth;
+      player.x = logicalWidth / 2 - player.width / 2;
+      orbs = [];
+      particles = [];
+      floatTexts = [];
+      updateHUD();
+      overlay.classList.add("hidden");
+      levelSelectOverlay.classList.add("hidden");
+    }
+
+    function handleLevelComplete() {
+      state.running = false;
+      const lvl = currentLevel();
+
+      if (lvl.num < 20) {
+        state.unlockedLevel = Math.max(state.unlockedLevel, lvl.num + 1);
+        saveProgressData();
+        state.mode = "victory";
+        overlayBadge.textContent = `Stage ${String(lvl.num).padStart(2, "0")} Cleared`;
+        overlayTitle.textContent = `${lvl.name} Complete!`;
+        const nextLvl = LEVELS[state.currentLevelIdx + 1];
+        overlaySubtitle.textContent = `Best Score: ${Math.max(state.bestScore, state.runScore)} · Next: Level ${nextLvl.num} (${nextLvl.name})`;
+        overlayModifier.textContent = `Next Modifier: ${nextLvl.tag}`;
+        startBtn.textContent = `Play Level ${nextLvl.num}`;
+      } else {
+        saveProgressData();
+        state.mode = "campaign_complete";
+        overlayBadge.textContent = "All 20 Levels Cleared";
+        overlayTitle.textContent = "Campaign Mastered!";
+        overlaySubtitle.textContent = `Completed all 20 stages with ${Math.max(state.bestScore, state.runScore)} best points!`;
+        overlayModifier.textContent = "20 / 20 Stages Complete";
+        startBtn.textContent = "Play Again";
+      }
+
+      overlay.classList.remove("hidden");
+    }
+
+    function handleGameOver() {
+      state.running = false;
+      state.mode = "gameover";
+      saveProgressData();
+      const lvl = currentLevel();
+      overlayBadge.textContent = `Stage ${String(lvl.num).padStart(2, "0")} Failed`;
+      overlayTitle.textContent = "Shields Depleted";
+      overlaySubtitle.textContent = `Reached ${state.levelScore} / ${lvl.goal} points on ${lvl.name}.`;
+      overlayModifier.textContent = lvl.tag;
+      startBtn.textContent = `Retry Level ${lvl.num}`;
+      overlay.classList.remove("hidden");
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      if (state.paused) {
+        state.mode = "paused";
+        const lvl = currentLevel();
+        overlayBadge.textContent = `Stage ${String(lvl.num).padStart(2, "0")} · Paused`;
+        overlayTitle.textContent = "Game Paused";
+        overlaySubtitle.textContent = `Progress: ${state.levelScore} / ${lvl.goal} points`;
+        overlayModifier.textContent = lvl.tag;
+        startBtn.textContent = "Resume";
+        overlay.classList.remove("hidden");
+      } else {
+        state.mode = "playing";
+        overlay.classList.add("hidden");
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 60 + Math.random() * 190;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          radius: 2 + Math.random() * 3,
+          color,
+          alpha: 1,
+          life: 0.45 + Math.random() * 0.25,
+        });
+      }
+    }
+
+    function spawnFloatText(x, y, text, color) {
+      floatTexts.push({
+        x,
+        y,
+        text,
+        color,
+        alpha: 1,
+        vy: -55,
+      });
+    }
+
+    function spawnOrb() {
+      const lvl = currentLevel();
+      const roll = Math.random();
+
+      let type = "core";
+      let color = "#22d3ee";
+      let radius = 11;
+      let points = 10;
+
+      if (state.lives < 3 && roll < 0.05) {
+        type = "shield";
+        color = "#34d399";
+        radius = 10;
+        points = 15;
+      } else if (roll < lvl.hazardChance + 0.05) {
+        type = "hazard";
+        color = "#fb7185";
+        radius = 12;
+        points = 0;
+      } else if (roll < lvl.hazardChance + lvl.shardChance + 0.05) {
+        type = "shard";
+        color = "#fbbf24";
+        radius = 9;
+        points = 30;
+      }
+
+      // Scale fall speed smoothly for shorter landscape iframes so players still have fair reaction time
+      const heightFactor = Math.max(0.55, Math.min(1.15, logicalHeight / 450));
+
+      orbs.push({
+        type,
+        color,
+        radius,
+        points,
+        x: 24 + Math.random() * Math.max(20, logicalWidth - 48),
+        y: -16,
+        vy: lvl.speed * heightFactor * (0.88 + Math.random() * 0.25),
+        wobbleAmp: lvl.wobble,
+        wobblePhase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    function update(dt) {
+      if (!state.running || state.paused) return;
+
+      const lvl = currentLevel();
+      state.spawnTimer -= dt;
+      if (state.shake > 0) {
+        state.shake = Math.max(0, state.shake - dt * 28);
+      }
+
+      if (state.spawnTimer <= 0) {
+        spawnOrb();
+        state.spawnTimer = lvl.spawnRate * (0.85 + Math.random() * 0.3);
+      }
+
+      const moveLeft = state.keys.left || state.pad.left;
+      const moveRight = state.keys.right || state.pad.right;
+      const dynamicSpeed = Math.max(player.speed, logicalWidth * 1.15);
+
+      if (moveLeft || moveRight) {
+        state.pointerX = null;
+        if (moveLeft) player.x -= dynamicSpeed * dt;
+        if (moveRight) player.x += dynamicSpeed * dt;
+      } else if (state.pointerX !== null) {
+        const targetX = state.pointerX - player.width / 2;
+        player.x += (targetX - player.x) * Math.min(1, dt * 24);
+      }
+
+      player.x = Math.max(8, Math.min(logicalWidth - player.width - 8, player.x));
+
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        const orb = orbs[i];
+        orb.y += orb.vy * dt;
+        orb.wobblePhase += dt * 4.5;
+        orb.x += Math.cos(orb.wobblePhase) * orb.wobbleAmp * dt;
+        orb.x = Math.max(orb.radius + 6, Math.min(logicalWidth - orb.radius - 6, orb.x));
+
+        const closestX = Math.max(player.x, Math.min(orb.x, player.x + player.width));
+        const closestY = Math.max(player.y, Math.min(orb.y, player.y + player.height));
+        const dx = orb.x - closestX;
+        const dy = orb.y - closestY;
+        const hit = dx * dx + dy * dy <= orb.radius * orb.radius;
+
+        if (hit) {
+          orbs.splice(i, 1);
+
+          if (orb.type === "hazard") {
+            state.lives -= 1;
+            state.shake = 11;
+            updateHUD();
+            spawnParticles(orb.x, orb.y, orb.color, 18);
+            spawnFloatText(orb.x, orb.y - 10, "-1 SHIELD", orb.color);
+            if (state.lives <= 0) {
+              handleGameOver();
+              return;
+            }
+          } else if (orb.type === "shield") {
+            state.lives = Math.min(3, state.lives + 1);
+            state.levelScore += orb.points;
+            state.runScore += orb.points;
+            updateHUD();
+            spawnParticles(orb.x, orb.y, orb.color, 16);
+            spawnFloatText(orb.x, orb.y - 10, "+1 SHIELD", orb.color);
+          } else {
+            state.levelScore += orb.points;
+            state.runScore += orb.points;
+            updateHUD();
+            spawnParticles(orb.x, orb.y, orb.color, 14);
+            spawnFloatText(orb.x, orb.y - 10, `+${orb.points}`, orb.color);
+          }
+
+          if (state.levelScore >= lvl.goal) {
+            handleLevelComplete();
+            return;
+          }
+          continue;
+        }
+
+        if (orb.y - orb.radius > logicalHeight) {
+          orbs.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt;
+        p.alpha = Math.max(0, p.life / 0.65);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.3;
+        if (ft.alpha <= 0) floatTexts.splice(i, 1);
+      }
+    }
+
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+
+      if (state.shake > 0) {
+        const sx = (Math.random() - 0.5) * state.shake;
+        const sy = (Math.random() - 0.5) * state.shake;
+        ctx.translate(sx, sy);
+      }
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < logicalWidth; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, logicalHeight);
+        ctx.stroke();
+      }
+      for (let y = 40; y < logicalHeight; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(logicalWidth, y);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      const watermarkSize = Math.min(84, Math.floor(logicalHeight * 0.35));
+      ctx.font = `800 ${watermarkSize}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+      ctx.fillText(String(currentLevel().num).padStart(2, "0"), logicalWidth / 2, logicalHeight / 2);
+      ctx.restore();
+
+      for (const orb of orbs) {
+        ctx.save();
+        ctx.shadowColor = orb.color;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = orb.color;
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.beginPath();
+        ctx.arc(orb.x - orb.radius * 0.3, orb.y - orb.radius * 0.3, orb.radius * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Collector Paddle (always visible, cross-browser rounded rect)
+      ctx.save();
+      const grad = ctx.createLinearGradient(player.x, player.y, player.x + player.width, player.y);
+      grad.addColorStop(0, "#22d3ee");
+      grad.addColorStop(0.5, "#e0f2fe");
+      grad.addColorStop(1, "#a855f7");
+      ctx.shadowColor = "#22d3ee";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = grad;
+      drawRoundedRect(ctx, player.x, player.y, player.width, player.height, 7);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1;
+      drawRoundedRect(ctx, player.x, player.y, player.width, player.height, 7);
+      ctx.stroke();
+      ctx.restore();
+
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const ft of floatTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = "700 13px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function loop(timestamp) {
+      const dt = Math.min(0.033, (timestamp - lastTime) / 1000 || 0);
+      lastTime = timestamp;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function updatePointerFromEvent(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      state.pointerX = ((clientX - rect.left) / rect.width) * logicalWidth;
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse" || e.buttons > 0 || e.pointerType === "touch") {
+        updatePointerFromEvent(e.clientX);
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      updatePointerFromEvent(e.clientX);
+    });
+
+    function bindHoldButton(btn, dir) {
+      const setDir = (active) => {
+        state.pad[dir] = active;
+        btn.classList.toggle("active", active);
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
+        setDir(true);
+      });
+      btn.addEventListener("pointerup", () => setDir(false));
+      btn.addEventListener("pointercancel", () => setDir(false));
+      btn.addEventListener("lostpointercapture", () => setDir(false));
+    }
+
+    bindHoldButton(padLeft, "left");
+    bindHoldButton(padRight, "right");
+    padPause.addEventListener("click", togglePause);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+        state.keys.left = true;
+      } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+        state.keys.right = true;
+      } else if (e.key.toLowerCase() === "p" || e.key === "Escape") {
+        togglePause();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") state.keys.left = false;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") state.keys.right = false;
+    });
+
+    startBtn.addEventListener("click", () => {
+      if (state.mode === "paused") {
+        togglePause();
+      } else if (state.mode === "victory") {
+        state.currentLevelIdx += 1;
+        startLevel();
+      } else if (state.mode === "campaign_complete") {
+        state.currentLevelIdx = 0;
+        state.runScore = 0;
+        startLevel();
+      } else {
+        startLevel();
+      }
+    });
+
+    function openLevelGrid() {
+      if (state.running && !state.paused) {
+        togglePause();
+      }
+      buildLevelGrid();
+      overlay.classList.add("hidden");
+      levelSelectOverlay.classList.remove("hidden");
+    }
+
+    openGridBtn.addEventListener("click", openLevelGrid);
+    levelsToggleBtn.addEventListener("click", openLevelGrid);
+
+    closeGridBtn.addEventListener("click", () => {
+      levelSelectOverlay.classList.add("hidden");
+      overlay.classList.remove("hidden");
+    });
+
+    saveStatusBtn.addEventListener("click", () => {
+      saveProgressData();
+    });
+
+    initGame();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
